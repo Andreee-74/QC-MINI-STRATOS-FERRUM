@@ -3,200 +3,231 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>QC Mini Dashboard</title>
+<meta name="theme-color" content="#0d0f14">
+<title>QC Mini Dashboard v2</title>
 <style>
+  :root {
+    --bg: #0d0f14;
+    --panel: #161922;
+    --panel-border: #262b38;
+    --text: #f0f4f8;
+    --muted: #8b95a5;
+    --accent: #00d2ff;
+  }
   * {
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
-    touch-action: manipulation;
-    margin: 0;
-    padding: 0;
+    -webkit-tap-highlight-color: transparent;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
   html, body {
+    margin: 0;
+    padding: 0;
     width: 100%;
     height: 100%;
-    background-color: #0d0f14;
-    color: #ffffff;
+    background: var(--bg);
+    color: var(--text);
     overflow: hidden;
   }
   .app {
     display: flex;
     flex-direction: column;
-    height: 100vh;
-    width: 100vw;
+    height: 100dvh;
     padding: 8px 12px;
     gap: 8px;
   }
-  /* Top Bar */
   .top-bar {
     display: flex;
     align-items: stretch;
     gap: 8px;
-    height: 64px;
-    flex-shrink: 0;
+    height: 22%;
+    min-height: 54px;
   }
   .nav-btn {
-    background: #232734;
-    border: 2px solid #3a4054;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    color: var(--text);
     border-radius: 10px;
-    color: #fff;
-    font-size: 17px;
-    font-weight: 800;
+    font-size: 15px;
+    font-weight: 700;
     padding: 0 16px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 96px;
+    transition: transform 0.08s, background 0.15s;
   }
   .nav-btn:active {
-    background: #3b4259;
-    transform: scale(0.97);
+    transform: scale(0.96);
+    background: #232836;
   }
-  .song-box {
+  .song-display {
     flex: 1;
-    background: #141822;
-    border: 2px solid #00b4d8;
+    background: linear-gradient(180deg, #1b202c 0%, #13161f 100%);
+    border: 1px solid var(--accent);
     border-radius: 10px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 2px 10px;
     cursor: pointer;
-    position: relative;
+    padding: 2px 10px;
+    box-shadow: 0 0 14px rgba(0, 210, 255, 0.12);
   }
-  .song-sub {
+  .song-meta {
     font-size: 11px;
-    color: #90e0ef;
-    letter-spacing: 1px;
+    color: var(--accent);
+    letter-spacing: 0.8px;
+    font-weight: 700;
     text-transform: uppercase;
   }
   .song-title {
-    font-size: 23px;
-    font-weight: 900;
-    color: #ffffff;
+    font-size: clamp(18px, 3.6vw, 28px);
+    font-weight: 800;
     letter-spacing: 0.5px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 100%;
   }
-  .scene-status {
-    background: #1a1610;
-    border: 2px solid #ff9f1c;
+  .scene-badge {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
     border-radius: 10px;
     padding: 0 14px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-width: 155px;
+    min-width: 120px;
   }
-  .scene-status-lbl {
+  .scene-badge-label {
     font-size: 10px;
-    color: #ffbf69;
-    letter-spacing: 1px;
+    color: var(--muted);
+    font-weight: 700;
   }
-  .scene-status-val {
-    font-size: 18px;
+  .scene-badge-val {
+    font-size: 16px;
     font-weight: 800;
-    color: #ff9f1c;
+    color: #fff;
   }
-  /* Scenes Grid */
   .scenes-grid {
     flex: 1;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     grid-template-rows: repeat(2, 1fr);
-    gap: 10px;
+    gap: 8px;
   }
   .scene-btn {
+    background: var(--panel);
+    border: 2px solid var(--panel-border);
     border-radius: 12px;
-    border: 3px solid rgba(255,255,255,0.18);
-    background: #1b1f2b;
-    color: #d0d5e0;
-    font-size: 20px;
-    font-weight: 900;
-    letter-spacing: 0.5px;
+    color: var(--text);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     position: relative;
-    transition: transform 0.05s ease;
+    transition: transform 0.08s, box-shadow 0.15s, border-color 0.15s;
+    overflow: hidden;
   }
   .scene-btn:active {
     transform: scale(0.97);
   }
-  .scene-btn .sc-idx {
-    position: absolute;
-    top: 6px;
-    left: 10px;
-    font-size: 11px;
-    opacity: 0.6;
+  .scene-dot {
+    width: 28px;
+    height: 6px;
+    border-radius: 3px;
+    margin-bottom: 6px;
+    opacity: 0.5;
+    transition: all 0.15s;
+  }
+  .scene-name {
+    font-size: clamp(14px, 2.5vw, 20px);
+    font-weight: 800;
+    letter-spacing: 0.4px;
+  }
+  .scene-sub {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-weight: 600;
   }
   .scene-btn.active {
-    color: #000000;
-    border-color: #ffffff;
-    box-shadow: 0 0 18px var(--btn-glow);
-    background: var(--btn-color);
+    background: #1e2433;
+    border-color: var(--sc-color);
+    box-shadow: inset 0 0 22px rgba(255, 255, 255, 0.08), 0 0 14px var(--sc-glow);
   }
-  .scene-btn:not(.active) {
-    border-color: var(--btn-color);
+  .scene-btn.active .scene-dot {
+    opacity: 1;
+    width: 46px;
+    box-shadow: 0 0 10px var(--sc-color);
   }
-  /* Bottom Bar */
   .bottom-bar {
     display: flex;
+    align-items: center;
     gap: 8px;
-    height: 44px;
-    flex-shrink: 0;
+    height: 15%;
+    min-height: 40px;
   }
   .util-btn {
-    flex: 1;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    color: var(--text);
     border-radius: 8px;
-    border: 1px solid #3a4054;
-    background: #1d212d;
-    color: #fff;
-    font-size: 13px;
-    font-weight: 800;
+    height: 100%;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 700;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    white-space: nowrap;
   }
   .util-btn:active {
-    transform: scale(0.98);
+    background: #252b3b;
   }
-  .util-btn.connect-ok {
-    border-color: #2ec4b6;
-    color: #2ec4b6;
+  .midi-status {
+    border-color: #ff4d4f;
+    color: #ff7875;
   }
-  .util-btn.connect-err {
-    border-color: #e71d36;
-    color: #ff6b6b;
+  .midi-status.connected {
+    border-color: #52c41a;
+    color: #95de64;
+    background: rgba(82, 196, 26, 0.1);
   }
-  .util-btn.tuner-on {
-    background: #e71d36;
-    border-color: #ffccd5;
-    color: #fff;
+  .midi-log {
+    flex: 1;
+    background: #11141c;
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    height: 100%;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    color: #7ee787;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
-  /* Song List Modal */
+  .tuner-active {
+    background: #5c1a1b !important;
+    border-color: #ff4d4f !important;
+    color: #fff !important;
+  }
   .modal {
-    display: none;
     position: fixed;
     inset: 0;
-    background: rgba(10, 12, 18, 0.96);
-    z-index: 100;
+    background: rgba(10, 12, 16, 0.96);
+    display: none;
     flex-direction: column;
-    padding: 10px 14px;
-    gap: 8px;
+    padding: 12px;
+    z-index: 100;
   }
   .modal.open {
     display: flex;
@@ -205,331 +236,318 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    height: 40px;
+    margin-bottom: 10px;
   }
   .modal-title {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 800;
-    color: #90e0ef;
+    color: var(--accent);
   }
-  .close-btn {
-    background: #e71d36;
-    border: none;
-    border-radius: 8px;
-    color: #fff;
-    font-weight: 800;
-    padding: 8px 18px;
-    font-size: 14px;
-  }
-  .songs-grid {
+  .song-list-grid {
     flex: 1;
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    grid-template-rows: repeat(3, 1fr);
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(7, 1fr);
     gap: 6px;
   }
   .song-item {
-    background: #1b202e;
-    border: 2px solid #323a52;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
     border-radius: 8px;
-    color: #fff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 4px;
-    text-align: center;
-    cursor: pointer;
-  }
-  .song-item.active {
-    background: #0077b6;
-    border-color: #90e0ef;
-  }
-  .song-item-bank {
-    font-size: 11px;
-    color: #ffd166;
-    font-weight: 800;
-  }
-  .song-item-name {
-    font-size: 11px;
+    color: var(--text);
+    font-size: 12px;
     font-weight: 700;
-    line-height: 1.15;
-    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    cursor: pointer;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .song-item.current {
+    border-color: var(--accent);
+    background: rgba(0, 210, 255, 0.15);
+    color: #fff;
   }
 </style>
 </head>
 <body>
-
 <div class="app">
-  <!-- Top Bar -->
   <div class="top-bar">
     <button class="nav-btn" id="btnPrev">&lt; PREV</button>
-    <div class="song-box" id="songBox" title="Нажми для выбора песни из списка">
-      <div class="song-sub" id="songSub">PRESET 72 • НАЖМИ ДЛЯ СПИСКА</div>
+    <div class="song-display" id="songDisplay">
+      <div class="song-meta" id="songMeta">PRESET 72 • НАЖМИ ДЛЯ СПИСКА</div>
       <div class="song-title" id="songTitle">19A ANGEL SMERTY</div>
     </div>
-    <button class="nav-btn" id="btnNext">NEXT &gt;</button>
-    <div class="scene-status">
-      <div class="scene-status-lbl">ACTIVE SCENE</div>
-      <div class="scene-status-val" id="sceneStatusVal">CENTR</div>
+    <div class="scene-badge">
+      <div class="scene-badge-label">ACTIVE SCENE</div>
+      <div class="scene-badge-val" id="activeSceneName">CENTR</div>
     </div>
+    <button class="nav-btn" id="btnNext">NEXT &gt;</button>
   </div>
 
-  <!-- 8 Scenes Grid -->
   <div class="scenes-grid" id="scenesGrid"></div>
 
-  <!-- Bottom Utility Bar -->
   <div class="bottom-bar">
-    <button class="util-btn connect-err" id="btnConnect">MIDI: ПОДКЛЮЧИТЬ</button>
-    <button class="util-btn" id="btnReset">GO 19A (PC 72)</button>
-    <button class="util-btn" id="btnTap">TAP TEMPO</button>
-    <button class="util-btn" id="btnTuner">TUNER / MUTE</button>
-    <button class="util-btn" id="btnFull">FULLSCREEN</button>
+    <button class="util-btn midi-status" id="btnMidi">MIDI: ПОДКЛЮЧИТЬ</button>
+    <div class="midi-log" id="midiLog">RX: ожидание входящих MIDI со всех портов...</div>
+    <button class="util-btn" id="btnGoStart">GO 19A</button>
+    <button class="util-btn" id="btnTap">TAP</button>
+    <button class="util-btn" id="btnTuner">TUNER</button>
+    <button class="util-btn" id="btnFull">FULL</button>
   </div>
 </div>
 
-<!-- Song Picker Modal -->
 <div class="modal" id="songModal">
   <div class="modal-header">
     <div class="modal-title">ВЫБОР ПЕСНИ (19A — 24A)</div>
-    <button class="close-btn" id="btnCloseModal">ЗАКРЫТЬ</button>
+    <button class="nav-btn" id="btnCloseModal" style="height: 34px; font-size: 13px;">ЗАКРЫТЬ</button>
   </div>
-  <div class="songs-grid" id="songsGrid"></div>
+  <div class="song-list-grid" id="songListGrid"></div>
 </div>
 
 <script>
-  const SONGS = [
-    { pc: 72, bank: "19A", name: "ANGEL SMERTY" },
-    { pc: 73, bank: "19B", name: "MY ILI ONI" },
-    { pc: 74, bank: "19C", name: "CHY-TO TENY" },
-    { pc: 75, bank: "19D", name: "DECADANCE" },
-    { pc: 76, bank: "20A", name: "NOSFERATU" },
-    { pc: 77, bank: "20B", name: "UDACHA" },
-    { pc: 78, bank: "20C", name: "SDELAY SHAG" },
-    { pc: 79, bank: "20D", name: "POKAYANIE" },
-    { pc: 80, bank: "21A", name: "VECHNOST" },
-    { pc: 81, bank: "21B", name: "SKUPOE VREMYA" },
-    { pc: 82, bank: "21C", name: "MERTVAYA ZIMA" },
-    { pc: 83, bank: "21D", name: "RUSSKIE IDUT" },
-    { pc: 84, bank: "22A", name: "OBRECHONY PROROK" },
-    { pc: 85, bank: "22B", name: "ADRENALIN" },
-    { pc: 86, bank: "22C", name: "MOYA LUBOV" },
-    { pc: 87, bank: "22D", name: "BEZUMIE" },
-    { pc: 88, bank: "23A", name: "VIBOR" },
-    { pc: 89, bank: "23B", name: "GORIZONT" },
-    { pc: 90, bank: "23C", name: "SVYATAYA" },
-    { pc: 91, bank: "23D", name: "BOY S TENU" },
-    { pc: 92, bank: "24A", name: "CHUDO" }
-  ];
+const SONGS = [
+  { pc: 72, bank: "19A", name: "ANGEL SMERTY" },
+  { pc: 73, bank: "19B", name: "MY ILI ONI" },
+  { pc: 74, bank: "19C", name: "CHY-TO TENY" },
+  { pc: 75, bank: "19D", name: "DECADANCE" },
+  { pc: 76, bank: "20A", name: "NOSFERATU" },
+  { pc: 77, bank: "20B", name: "UDACHA" },
+  { pc: 78, bank: "20C", name: "SDELAY SHAG" },
+  { pc: 79, bank: "20D", name: "POKAYANIE" },
+  { pc: 80, bank: "21A", name: "VECHNOST" },
+  { pc: 81, bank: "21B", name: "SKUPOE VREMYA" },
+  { pc: 82, bank: "21C", name: "MERTVAYA ZIMA" },
+  { pc: 83, bank: "21D", name: "RUSSKIE IDUT" },
+  { pc: 84, bank: "22A", name: "OBRECHONY PROROK" },
+  { pc: 85, bank: "22B", name: "ADRENALIN" },
+  { pc: 86, bank: "22C", name: "MOYA LUBOV" },
+  { pc: 87, bank: "22D", name: "BEZUMIE" },
+  { pc: 88, bank: "23A", name: "VIBOR" },
+  { pc: 89, bank: "23B", name: "GORIZONT" },
+  { pc: 90, bank: "23C", name: "SVYATAYA" },
+  { pc: 91, bank: "23D", name: "BOY S TENU" },
+  { pc: 92, bank: "24A", name: "CHUDO" }
+];
 
-  const SCENES = [
-    { val: 0, label: "A", name: "CENTR",    color: "#ff6b00", glow: "rgba(255,107,0,0.65)" },
-    { val: 1, label: "B", name: "HARMLEAD", color: "#e040fb", glow: "rgba(224,64,251,0.65)" },
-    { val: 2, label: "C", name: "CLEAN",    color: "#00e5ff", glow: "rgba(0,229,255,0.65)" },
-    { val: 3, label: "D", name: "CRNCHHRM", color: "#00e676", glow: "rgba(0,230,118,0.65)" },
-    { val: 4, label: "E", name: "CRUNCH",   color: "#76ff03", glow: "rgba(118,255,3,0.65)" },
-    { val: 5, label: "F", name: "LEAD",     color: "#ff1744", glow: "rgba(255,23,68,0.65)" },
-    { val: 6, label: "G", name: "CLEANCR",  color: "#2979ff", glow: "rgba(41,121,255,0.65)" },
-    { val: 7, label: "H", name: "OCTAVER",  color: "#ffea00", glow: "rgba(255,234,0,0.65)" }
-  ];
+const SCENES = [
+  { ccVal: 0, label: "A", name: "CENTR", color: "#FF5500", glow: "rgba(255, 85, 0, 0.35)" },
+  { ccVal: 1, label: "B", name: "HARMLEAD", color: "#FF00FF", glow: "rgba(255, 0, 255, 0.35)" },
+  { ccVal: 2, label: "C", name: "CLEAN", color: "#00FFFF", glow: "rgba(0, 255, 255, 0.35)" },
+  { ccVal: 3, label: "D", name: "CRNCHHRM", color: "#00FF00", glow: "rgba(0, 255, 0, 0.35)" },
+  { ccVal: 4, label: "E", name: "CRUNCH", color: "#00FF00", glow: "rgba(0, 255, 0, 0.35)" },
+  { ccVal: 5, label: "F", name: "LEAD", color: "#FF0000", glow: "rgba(255, 0, 0, 0.35)" },
+  { ccVal: 6, label: "G", name: "CLEANCR", color: "#0066FF", glow: "rgba(0, 102, 255, 0.35)" },
+  { ccVal: 7, label: "H", name: "OCTAVER", color: "#FFFF00", glow: "rgba(255, 255, 0, 0.35)" }
+];
 
-  let currentPC = 72;
-  let currentScene = 0;
-  let tunerOn = false;
-  let midiAccess = null;
-  let midiOutputs = [];
+let currentSongIdx = 0;
+let currentSceneIdx = 0;
+let tunerOn = false;
+let midiAccess = null;
+let midiOutputs = [];
+let wakeLock = null;
 
-  const scenesGrid = document.getElementById("scenesGrid");
-  const songsGrid = document.getElementById("songsGrid");
-  const songTitleEl = document.getElementById("songTitle");
-  const songSubEl = document.getElementById("songSub");
-  const sceneStatusValEl = document.getElementById("sceneStatusVal");
-  const btnConnect = document.getElementById("btnConnect");
-  const btnTuner = document.getElementById("btnTuner");
-  const songModal = document.getElementById("songModal");
+const songMetaEl = document.getElementById("songMeta");
+const songTitleEl = document.getElementById("songTitle");
+const activeSceneNameEl = document.getElementById("activeSceneName");
+const scenesGridEl = document.getElementById("scenesGrid");
+const songListGridEl = document.getElementById("songListGrid");
+const songModalEl = document.getElementById("songModal");
+const btnMidi = document.getElementById("btnMidi");
+const midiLogEl = document.getElementById("midiLog");
+const btnTuner = document.getElementById("btnTuner");
 
-  // Build Scene Buttons
-  SCENES.forEach(sc => {
-    const btn = document.createElement("button");
-    btn.className = "scene-btn";
-    btn.id = `sc_btn_${sc.val}`;
-    btn.style.setProperty("--btn-color", sc.color);
-    btn.style.setProperty("--btn-glow", sc.glow);
-    btn.innerHTML = `<span class="sc-idx">SCENE ${sc.label}</span><span>${sc.name}</span>`;
-    btn.addEventListener("pointerdown", () => selectScene(sc.val, true));
-    scenesGrid.appendChild(btn);
+function logRx(text) {
+  midiLogEl.textContent = text;
+}
+
+function renderUI() {
+  const s = SONGS[currentSongIdx];
+  songMetaEl.textContent = `PRESET ${s.pc} (${s.bank}) • НАЖМИ ДЛЯ СПИСКА`;
+  songTitleEl.textContent = `${s.bank} ${s.name}`;
+
+  const sc = SCENES[currentSceneIdx];
+  activeSceneNameEl.textContent = sc.name;
+  activeSceneNameEl.style.color = sc.color;
+
+  document.querySelectorAll(".scene-btn").forEach((btn, idx) => {
+    btn.classList.toggle("active", idx === currentSceneIdx);
   });
 
-  // Build Song Grid
-  SONGS.forEach(s => {
-    const item = document.createElement("div");
-    item.className = "song-item";
-    item.id = `song_item_${s.pc}`;
-    item.innerHTML = `<div class="song-item-bank">${s.bank} (${s.pc})</div><div class="song-item-name">${s.name}</div>`;
-    item.addEventListener("pointerdown", () => {
-      selectSong(s.pc, true);
-      songModal.classList.remove("open");
-    });
-    songsGrid.appendChild(item);
+  document.querySelectorAll(".song-item").forEach((item, idx) => {
+    item.classList.toggle("current", idx === currentSongIdx);
   });
+}
 
-  function updateUI() {
-    const song = SONGS.find(s => s.pc === currentPC);
-    if (song) {
-      songTitleEl.textContent = `${song.bank} ${song.name}`;
-      songSubEl.textContent = `PC ${song.pc} • НАЖМИ ДЛЯ СПИСКА ПЕСЕН`;
-    } else {
-      songTitleEl.textContent = `PRESET ${currentPC}`;
-      songSubEl.textContent = `PC ${currentPC}`;
-    }
+function sendMidi(bytes) {
+  if (!midiOutputs.length) return;
+  midiOutputs.forEach(out => {
+    try { out.send(bytes); } catch (e) {}
+  });
+}
 
-    const sc = SCENES.find(x => x.val === currentScene);
-    sceneStatusValEl.textContent = sc ? sc.name : `SCENE ${currentScene + 1}`;
-    if (sc) sceneStatusValEl.style.color = sc.color;
-
-    SCENES.forEach(x => {
-      const el = document.getElementById(`sc_btn_${x.val}`);
-      if (el) el.classList.toggle("active", x.val === currentScene);
-    });
-
-    SONGS.forEach(s => {
-      const el = document.getElementById(`song_item_${s.pc}`);
-      if (el) el.classList.toggle("active", s.pc === currentPC);
-    });
+function selectSong(idx, shouldSend = true) {
+  currentSongIdx = (idx + SONGS.length) % SONGS.length;
+  renderUI();
+  if (shouldSend) {
+    sendMidi([0xC0, SONGS[currentSongIdx].pc]);
   }
+}
 
-  function sendMIDI(bytes) {
-    if (!midiOutputs.length) return;
-    midiOutputs.forEach(out => {
-      try { out.send(bytes); } catch (e) {}
-    });
+function selectScene(idx, shouldSend = true) {
+  currentSceneIdx = idx;
+  renderUI();
+  if (shouldSend) {
+    sendMidi([0xB0, 43, SCENES[idx].ccVal]);
   }
+}
 
-  function selectSong(pc, transmit) {
-    currentPC = pc;
-    if (transmit) sendMIDI([0xC0, currentPC]);
-    updateUI();
-  }
+SCENES.forEach((sc, idx) => {
+  const btn = document.createElement("button");
+  btn.className = "scene-btn";
+  btn.style.setProperty("--sc-color", sc.color);
+  btn.style.setProperty("--sc-glow", sc.glow);
+  btn.innerHTML = `
+    <div class="scene-dot" style="background:${sc.color}"></div>
+    <div class="scene-name">${sc.name}</div>
+    <div class="scene-sub">SCENE ${sc.label} (CC43=${sc.ccVal})</div>
+  `;
+  btn.addEventListener("click", () => selectScene(idx, true));
+  scenesGridEl.appendChild(btn);
+});
 
-  function selectScene(val, transmit) {
-    currentScene = val;
-    if (transmit) sendMIDI([0xB0, 43, currentScene]);
-    updateUI();
-  }
-
-  function onMIDIMessage(event) {
-    const [status, d1, d2] = event.data;
-    const cmd = status & 0xF0;
-    if (cmd === 0xC0) {
-      if (d1 >= 72 && d1 <= 92) {
-        selectSong(d1, false);
-      }
-    } else if (cmd === 0xB0 && d1 === 43) {
-      if (d2 >= 0 && d2 <= 7) {
-        selectScene(d2, false);
-      }
-    }
-  }
-
-  function refreshMIDIPorts() {
-    if (!midiAccess) return;
-    midiOutputs = [];
-    let deviceName = "";
-    for (let output of midiAccess.outputs.values()) {
-      midiOutputs.push(output);
-      if (output.name.toLowerCase().includes("cortex")) {
-        deviceName = output.name;
-      } else if (!deviceName) {
-        deviceName = output.name;
-      }
-    }
-    for (let input of midiAccess.inputs.values()) {
-      input.onmidimessage = onMIDIMessage;
-    }
-    if (midiOutputs.length > 0) {
-      btnConnect.textContent = `MIDI: ${deviceName.slice(0, 18)}`;
-      btnConnect.classList.remove("connect-err");
-      btnConnect.classList.add("connect-ok");
-    } else {
-      btnConnect.textContent = "MIDI: НЕТ УСТРОЙСТВА";
-      btnConnect.classList.remove("connect-ok");
-      btnConnect.classList.add("connect-err");
-    }
-  }
-
-  async function initMIDI() {
-    if (!navigator.requestMIDIAccess) {
-      btnConnect.textContent = "MIDI НЕ ПОДДЕРЖИВАЕТСЯ";
-      return;
-    }
-    try {
-      midiAccess = await navigator.requestMIDIAccess({ sysex: false });
-      midiAccess.onstatechange = refreshMIDIPorts;
-      refreshMIDIPorts();
-    } catch (err) {
-      btnConnect.textContent = "ОШИБКА ДОСТУПА MIDI";
-    }
-  }
-
-  // Controls Events
-  document.getElementById("btnPrev").addEventListener("pointerdown", () => {
-    let next = currentPC - 1;
-    if (next < 72) next = 92;
-    selectSong(next, true);
+SONGS.forEach((s, idx) => {
+  const item = document.createElement("button");
+  item.className = "song-item";
+  item.textContent = `${s.bank} • ${s.name}`;
+  item.addEventListener("click", () => {
+    selectSong(idx, true);
+    songModalEl.classList.remove("open");
   });
+  songListGridEl.appendChild(item);
+});
 
-  document.getElementById("btnNext").addEventListener("pointerdown", () => {
-    let next = currentPC + 1;
-    if (next > 92) next = 72;
-    selectSong(next, true);
-  });
+document.getElementById("btnPrev").addEventListener("click", () => selectSong(currentSongIdx - 1, true));
+document.getElementById("btnNext").addEventListener("click", () => selectSong(currentSongIdx + 1, true));
+document.getElementById("btnGoStart").addEventListener("click", () => selectSong(0, true));
+document.getElementById("songDisplay").addEventListener("click", () => songModalEl.classList.add("open"));
+document.getElementById("btnCloseModal").addEventListener("click", () => songModalEl.classList.remove("open"));
 
-  document.getElementById("btnReset").addEventListener("pointerdown", () => {
-    selectSong(72, true);
-  });
+document.getElementById("btnTap").addEventListener("click", () => {
+  sendMidi([0xB0, 44, 127]);
+});
 
-  document.getElementById("btnTap").addEventListener("pointerdown", () => {
-    sendMIDI([0xB0, 44, 127]);
-  });
+btnTuner.addEventListener("click", () => {
+  tunerOn = !tunerOn;
+  btnTuner.classList.toggle("tuner-active", tunerOn);
+  sendMidi([0xB0, 45, tunerOn ? 127 : 0]);
+});
 
-  btnTuner.addEventListener("pointerdown", () => {
-    tunerOn = !tunerOn;
-    btnTuner.classList.toggle("tuner-on", tunerOn);
-    sendMIDI([0xB0, 45, tunerOn ? 127 : 0]);
-  });
-
-  btnConnect.addEventListener("pointerdown", initMIDI);
-
-  document.getElementById("songBox").addEventListener("pointerdown", () => {
-    songModal.classList.add("open");
-  });
-  document.getElementById("btnCloseModal").addEventListener("pointerdown", () => {
-    songModal.classList.remove("open");
-  });
-
-  document.getElementById("btnFull").addEventListener("pointerdown", () => {
+document.getElementById("btnFull").addEventListener("click", async () => {
+  try {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
+      await document.documentElement.requestFullscreen();
     } else {
-      document.exitFullscreen().catch(() => {});
+      await document.exitFullscreen();
     }
-  });
-
-  // Wake Lock to prevent screen sleep during gig
-  async function requestWakeLock() {
-    try {
-      if ("wakeLock" in navigator) {
-        await navigator.wakeLock.request("screen");
-      }
-    } catch (e) {}
-  }
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") requestWakeLock();
-  });
-
-  updateUI();
-  initMIDI();
+  } catch (e) {}
   requestWakeLock();
+});
+
+async function requestWakeLock() {
+  try {
+    if ("wakeLock" in navigator && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+    }
+  } catch (e) {}
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") requestWakeLock();
+});
+
+function handleIncomingMidi(portName, event) {
+  const data = event.data;
+  if (!data || data.length < 2) return;
+  const status = data[0];
+  const type = status & 0xF0;
+  const ch = (status & 0x0F) + 1;
+  const d1 = data[1];
+  const d2 = data.length > 2 ? data[2] : 0;
+
+  if (type === 0xF0) return;
+
+  if (type === 0xC0) {
+    logRx(`RX [${portName}] Ch${ch} PC=${d1}`);
+    const foundIdx = SONGS.findIndex(s => s.pc === d1);
+    if (foundIdx !== -1) {
+      selectSong(foundIdx, false);
+    }
+  } else if (type === 0xB0) {
+    logRx(`RX [${portName}] Ch${ch} CC${d1}=${d2}`);
+    if (d1 === 43) {
+      const foundSc = SCENES.findIndex(sc => sc.ccVal === d2);
+      if (foundSc !== -1) {
+        selectScene(foundSc, false);
+      }
+    } else if (d1 === 45) {
+      tunerOn = d2 >= 64;
+      btnTuner.classList.toggle("tuner-active", tunerOn);
+    } else if (d1 === 0) {
+      // Bank Select MSB if sent before PC
+    }
+  } else {
+    logRx(`RX [${portName}] 0x${status.toString(16)} ${d1} ${d2}`);
+  }
+}
+
+function bindAllPorts() {
+  if (!midiAccess) return;
+  midiOutputs = [];
+  const inNames = [];
+
+  for (const output of midiAccess.outputs.values()) {
+    midiOutputs.push(output);
+  }
+
+  for (const input of midiAccess.inputs.values()) {
+    inNames.push(input.name);
+    input.onmidimessage = (ev) => handleIncomingMidi(input.name, ev);
+  }
+
+  if (inNames.length > 0 || midiOutputs.length > 0) {
+    btnMidi.textContent = `MIDI: OK (${inNames.length} IN)`;
+    btnMidi.classList.add("connected");
+    logRx(`Порты IN: ${inNames.join(", ") || "нет"}`);
+  } else {
+    btnMidi.textContent = "MIDI: НЕТ УСТРОЙСТВ";
+    btnMidi.classList.remove("connected");
+    logRx("Подключи QC Mini по USB-C...");
+  }
+}
+
+async function initMidi() {
+  requestWakeLock();
+  if (!navigator.requestMIDIAccess) {
+    btnMidi.textContent = "НЕТ WEBMIDI";
+    return;
+  }
+  try {
+    midiAccess = await navigator.requestMIDIAccess({ sysex: false });
+    bindAllPorts();
+    midiAccess.onstatechange = () => bindAllPorts();
+  } catch (e) {
+    btnMidi.textContent = "ОШИБКА ДОСТУПА";
+  }
+}
+
+btnMidi.addEventListener("click", initMidi);
+renderUI();
+initMidi();
 </script>
 </body>
 </html>
